@@ -258,14 +258,18 @@ def test_currency_helpers():
     assert as_money(34) == "34.00"
 
 
-def test_ledger_rejects_unbalanced_entries():
-    from app.ledger import _Journal
+def test_ledger_rejects_unbalanced_entries(monkeypatch):
+    from app import ledger
 
-    journal = _Journal()
-    journal.post("Asha", 100)
+    monkeypatch.setattr(
+        ledger,
+        "_shares",
+        lambda journal, total, participants: [0] * len(participants),
+    )
     try:
-        if sum(paise for _, paise in journal.entries) != 0:
-            raise RuntimeError("ledger does not balance")
+        ledger.net_balances(
+            [{"payer": "Asha", "amount": "10.00", "participants": ["Asha"]}]
+        )
         assert False
     except RuntimeError:
         pass

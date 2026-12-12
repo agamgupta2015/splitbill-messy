@@ -31,8 +31,6 @@ def settle(expenses: list[dict], participants: list[str]) -> list[dict[str, str]
     creditor_index = 0
     while debtor_index < len(debtors) and creditor_index < len(creditors):
         paid = min(owed[debtor_index], due[creditor_index])
-        if paid == 0:
-            break
         transfers.append(
             transfer_payload(
                 debtors[debtor_index][1],
