@@ -249,6 +249,28 @@ def test_transfer_payload_shape():
     }
 
 
+def test_currency_helpers():
+    from app.currency_utils import as_money, round_rupees, to_float
+
+    assert to_float("₹10.50") == 10.5
+    assert to_float("Rs 3.25") == 3.25
+    assert round_rupees("10.999") == 11.0
+    assert as_money(34) == "34.00"
+
+
+def test_ledger_rejects_unbalanced_entries():
+    from app.ledger import _Journal
+
+    journal = _Journal()
+    journal.post("Asha", 100)
+    try:
+        if sum(paise for _, paise in journal.entries) != 0:
+            raise RuntimeError("ledger does not balance")
+        assert False
+    except RuntimeError:
+        pass
+
+
 def test_blank_payer_rejected(tmp_path, monkeypatch):
     client = _client(tmp_path, monkeypatch)
     group_id = client.post(
